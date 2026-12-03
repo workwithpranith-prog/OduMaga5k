@@ -79,6 +79,34 @@ for (const id of ROUTES) {
   });
 }
 
+test('pause stops the clock; Resume carries on, Quit goes home', async ({ page }) => {
+  const errors = await openGame(page);
+  await expect(page.locator('#pauseBtn')).toBeHidden(); // only during a run
+  await pickRoute(page, 'cubbon');
+  await runFor(page, 3);
+  await page.click('#pauseBtn');
+  await expect(page.locator('#pauseScreen')).toBeVisible();
+  await expect(page.locator('#pauseBtn')).toBeHidden();
+  const t = await page.locator('#hTime').textContent(),
+    d = await km(page);
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Space'); // taps do nothing while paused
+  await page.waitForTimeout(1500);
+  expect(await page.locator('#hTime').textContent()).toBe(t);
+  expect(await km(page)).toBe(d);
+  await page.click('#resumeBtn');
+  await expect(page.locator('#pauseScreen')).toBeHidden();
+  await runFor(page, 2);
+  expect(await page.locator('#hTime').textContent()).not.toBe(t);
+  await page.keyboard.press('Escape'); // Esc pauses too
+  await expect(page.locator('#pauseScreen')).toBeVisible();
+  await page.click('#quitBtn');
+  await expect(page.locator('#startScreen')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+  await expect(page.locator('#pauseScreen')).toBeHidden();
+  await expect(page.locator('#pauseBtn')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('ulsoor: full run, finish screen, copy handle, leaderboard table, one music track at a time', async ({
   page
 }, info) => {

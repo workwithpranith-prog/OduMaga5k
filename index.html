@@ -64,10 +64,21 @@
     <div id="countdown" hidden></div>
     <div id="greatRun" hidden>GREAT RUN!</div>
     <div id="flash" aria-hidden="true"></div>
-    <button class="sound" id="soundBtn" aria-pressed="true">♪ Sound on</button>
+    <div class="topbtns">
+      <button class="pausebtn" id="pauseBtn" type="button" hidden aria-label="Pause">❚❚</button>
+      <button class="sound" id="soundBtn" aria-pressed="true">♪ Sound on</button>
+    </div>
 
     <!-- one Back button for every screen; js/nav.js decides where it goes -->
     <button class="backbtn" id="backBtn" type="button" hidden aria-label="Back">← Back</button>
+
+    <div class="overlay" id="pauseScreen" hidden>
+      <div class="card pausecard" role="dialog" aria-modal="true" aria-labelledby="pauseHead">
+        <h2 id="pauseHead">Paused</h2>
+        <button class="btn" id="resumeBtn" type="button">Resume</button>
+        <button class="btn alt" id="quitBtn" type="button">Quit run</button>
+      </div>
+    </div>
 
     <div class="overlay" id="startScreen">
       <div class="card">
