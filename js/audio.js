@@ -306,7 +306,15 @@ const sfx = {
 const soundBtn = $('soundBtn');
 function paintSound() {
   const live = AU.ctx && AU.ctx.state === 'running';
-  soundBtn.textContent = !AU.on ? '♪ Sound off' : live ? '♪ Sound on' : '♪ Tap for music';
+  // "Sound" sits in its own span, hidden during a run to make room for Pause
+  soundBtn.textContent = '♪ ';
+  if (AU.on && !live) soundBtn.append('Tap for music');
+  else {
+    const w = document.createElement('span');
+    w.className = 'sl';
+    w.textContent = 'Sound ';
+    soundBtn.append(w, AU.on ? 'on' : 'off');
+  }
   soundBtn.setAttribute('aria-pressed', String(AU.on));
 }
 paintSound();
@@ -317,7 +325,7 @@ soundBtn.addEventListener('click', () => {
   } catch (e) {}
   if (AU.on) audioInit();
   if (AU.master) AU.master.gain.value = AU.on ? 0.9 : 0;
-  if (AU.on && state !== 'done') music.start();
+  if (AU.on && state !== 'done' && state !== 'paused') music.start();
   if (!AU.on) music.stop();
   paintSound();
   if (AU.ctx)
@@ -338,7 +346,7 @@ function unlockAudio() {
   } catch (e) {}
   const go = () => {
     if (AU.ctx.state !== 'running') return;
-    if (state !== 'done' && !AU.playing) music.start();
+    if (state !== 'done' && state !== 'paused' && !AU.playing) music.start();
     UNLOCK_EVENTS.forEach(ev => removeEventListener(ev, unlockAudio, true));
     paintSound();
   };

@@ -50,7 +50,7 @@ function loop() {
   }
   if (state === 'run' || state === 'done' || state === 'count') update(dt, now);
   if (state === 'done' && now >= doneT && !finishShown) showFinish();
-  if (R) place(dt);
+  if (R && state !== 'paused') place(dt); // paused: the runner freezes mid-stride
   tickFlash(dt);
   navTick();
   if (!reduced) {

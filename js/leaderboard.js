@@ -322,7 +322,7 @@ function track(event, extra = {}) {
   } catch (e) {}
 }
 function markQuit() {
-  if ((state === 'run' || state === 'count') && !quitSent && runNo > 0) {
+  if ((state === 'run' || state === 'count' || state === 'paused') && !quitSent && runNo > 0) {
     quitSent = true;
     track('quit', { km: Math.max(0, R.kmToast - 1) });
   }
@@ -345,7 +345,7 @@ addEventListener('pagehide', markQuit);
     renderBoards();
     refreshLB();
     setInterval(() => {
-      if (!document.hidden && state !== 'run' && state !== 'count') refreshLB();
+      if (!document.hidden && state !== 'run' && state !== 'count' && state !== 'paused') refreshLB();
     }, 30000);
     return;
   }

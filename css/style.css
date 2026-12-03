@@ -513,11 +513,17 @@ input {
   color: var(--auto);
   min-height: 1em;
 }
-.sound {
+/* top-right buttons: Pause (only during a run) and Sound */
+.topbtns {
   position: fixed;
   z-index: 12;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   right: max(12px, env(safe-area-inset-right, 0px));
+  display: flex;
+  gap: 6px;
+}
+.sound,
+.pausebtn {
   appearance: none;
   border: 2px solid #0d0c09;
   background: var(--panel);
@@ -527,10 +533,27 @@ input {
   cursor: pointer;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 }
+.pausebtn {
+  min-width: 38px;
+  letter-spacing: -0.1em;
+}
+.pausebtn[hidden] {
+  display: none;
+}
+/* during a run the Sound button drops the word "Sound", so Pause fits beside it without crowding the run numbers */
+.running .sound .sl {
+  display: none;
+}
+.pausecard {
+  max-width: 300px;
+  gap: 12px;
+  text-align: center;
+}
 .sound[aria-pressed='false'] {
   color: var(--muted);
 }
-.sound:focus-visible {
+.sound:focus-visible,
+.pausebtn:focus-visible {
   outline: 3px solid var(--paper);
   outline-offset: 2px;
 }

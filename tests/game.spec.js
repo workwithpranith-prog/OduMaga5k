@@ -44,7 +44,7 @@ async function pickRoute(page, id) {
   await page.click('#startBtn', { force: true }); // the button pulses, so it is never "stable"
   await page.locator('#routeList .route').nth(ROUTES.indexOf(id)).click();
   await expect(page.locator('#countdown')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('#countdown')).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator('#countdown')).toBeHidden({ timeout: 30_000 }); // slow CI frames stretch the countdown (NICE is the heaviest)
 }
 
 async function runFor(page, seconds, until) {
@@ -78,6 +78,34 @@ for (const id of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('pause stops the clock; Resume carries on, Quit goes to the route picker', async ({ page }) => {
+  const errors = await openGame(page);
+  await expect(page.locator('#pauseBtn')).toBeHidden(); // only during a run
+  await pickRoute(page, 'cubbon');
+  await runFor(page, 3);
+  await page.click('#pauseBtn');
+  await expect(page.locator('#pauseScreen')).toBeVisible();
+  await expect(page.locator('#pauseBtn')).toBeHidden();
+  const t = await page.locator('#hTime').textContent(),
+    d = await km(page);
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Space'); // taps do nothing while paused
+  await page.waitForTimeout(1500);
+  expect(await page.locator('#hTime').textContent()).toBe(t);
+  expect(await km(page)).toBe(d);
+  await page.click('#resumeBtn');
+  await expect(page.locator('#pauseScreen')).toBeHidden();
+  await runFor(page, 2);
+  expect(await page.locator('#hTime').textContent()).not.toBe(t);
+  await page.keyboard.press('Escape'); // Esc pauses too
+  await expect(page.locator('#pauseScreen')).toBeVisible();
+  await page.click('#quitBtn'); // back to the route picker, as the old Quit button did; Back from there goes home
+  await expect(page.locator('#routeScreen')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+  await expect(page.locator('#pauseScreen')).toBeHidden();
+  await expect(page.locator('#pauseBtn')).toBeHidden();
+  expect(errors).toEqual([]);
+});
 
 test('ulsoor: full run, finish screen, copy handle, leaderboard table, one music track at a time', async ({
   page

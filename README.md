@@ -15,10 +15,11 @@ Ulsoor Lake and NICE Road follow real GPS tracks and elevation from Strava runs.
 - **Tap** fast to run fast. Slow taps, slow pace.
 - **Swipe** left or right to change lanes. Dodge autos and cows on the city roads and the street dogs inside Cubbon Park.
 - **Fuel up:** water bottles refill your energy; carb gels refill it and give you a short boost.
+- **Pause** with the ❚❚ button next to Sound (it also pauses by itself if you leave the app mid-run). From there, Resume or Quit.
 - **Finish** under the arch, then post your name and time to that route's leaderboard.
 - **Share** your run: a challenge link (WhatsApp, copy link, or your phone's share sheet) and a story-sized image for Instagram. Friends who open the link land on your route with your time to beat.
 
-On a laptop: space bar to run, arrow keys to change lanes.
+On a laptop: space bar to run, arrow keys to change lanes, Esc or P to pause.
 
 ## How it's built
 
