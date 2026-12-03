@@ -79,7 +79,7 @@ for (const id of ROUTES) {
   });
 }
 
-test('pause stops the clock; Resume carries on, Quit goes home', async ({ page }) => {
+test('pause stops the clock; Resume carries on, Quit goes to the route picker', async ({ page }) => {
   const errors = await openGame(page);
   await expect(page.locator('#pauseBtn')).toBeHidden(); // only during a run
   await pickRoute(page, 'cubbon');
@@ -99,8 +99,8 @@ test('pause stops the clock; Resume carries on, Quit goes home', async ({ page }
   expect(await page.locator('#hTime').textContent()).not.toBe(t);
   await page.keyboard.press('Escape'); // Esc pauses too
   await expect(page.locator('#pauseScreen')).toBeVisible();
-  await page.click('#quitBtn');
-  await expect(page.locator('#startScreen')).toBeVisible();
+  await page.click('#quitBtn'); // back to the route picker, as the old Quit button did; Back from there goes home
+  await expect(page.locator('#routeScreen')).toBeVisible();
   await expect(page.locator('#hud')).toBeHidden();
   await expect(page.locator('#pauseScreen')).toBeHidden();
   await expect(page.locator('#pauseBtn')).toBeHidden();
