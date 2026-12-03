@@ -44,7 +44,7 @@ async function pickRoute(page, id) {
   await page.click('#startBtn', { force: true }); // the button pulses, so it is never "stable"
   await page.locator('#routeList .route').nth(ROUTES.indexOf(id)).click();
   await expect(page.locator('#countdown')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('#countdown')).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator('#countdown')).toBeHidden({ timeout: 30_000 }); // slow CI frames stretch the countdown (NICE is the heaviest)
 }
 
 async function runFor(page, seconds, until) {
