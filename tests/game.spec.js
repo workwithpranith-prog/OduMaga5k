@@ -79,6 +79,31 @@ for (const id of ROUTES) {
   });
 }
 
+test('saved ground heights (js/data/ground.js) match the routes; run `npm run bake` if this fails', async ({
+  page
+}) => {
+  const errors = await openGame(page);
+  const res = await page.evaluate(() => {
+    const out = {};
+    for (const id of Object.keys(GROUND_BAKED)) {
+      GROUND_LIVE = true;
+      for (const _ of courseSteps(id)); // eslint-disable-line no-unused-vars
+      const live = Array.from(GB.mesh.geometry.attributes.position.array.filter((_, k) => k % 3 === 2));
+      GROUND_LIVE = false;
+      for (const _ of courseSteps(id)); // eslint-disable-line no-unused-vars
+      const saved = GB.mesh.geometry.attributes.position.array.filter((_, k) => k % 3 === 2);
+      out[id] = { used: GB.baked, worst: Math.max(...live.map((z, i) => Math.abs(z - saved[i]))) };
+    }
+    return out;
+  });
+  expect(Object.keys(res).sort()).toEqual(['nice', 'ulsoor']);
+  for (const id in res) {
+    expect(res[id].used, `${id} uses the saved heights`).toBe(true);
+    expect(res[id].worst, `${id} saved vs worked out (m)`).toBeLessThan(0.006);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('pause stops the clock; Resume carries on, Quit goes to the route picker', async ({ page }) => {
   const errors = await openGame(page);
   await expect(page.locator('#pauseBtn')).toBeHidden(); // only during a run

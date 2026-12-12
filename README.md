@@ -50,6 +50,7 @@ On a laptop: space bar to run, arrow keys to change lanes, Esc or P to pause.
 | `js/core.js` | Shared constants and small helpers |
 | `js/leaderboard.js` | Supabase leaderboards and anonymous run stats |
 | `js/data/strava-routes.js` | GPS tracks and elevation from the Strava runs |
+| `js/data/ground.js` | Saved ground heights for the hilly routes (NICE Road, Ulsoor Lake), so phones don't work them out on every load. Made by `npm run bake` |
 | `js/engine/` | Three.js scene and textures (`scene.js`), the route path, elevation, ground and roads (`world.js`), landmark and scenery helpers (`scenery.js`) |
 | `js/routes/` | One file per route (`cubbon.js`, `ulsoor.js`, `nice.js`) and `courses.js`, which describes every route: distance, treat, hazards, pickups |
 | `js/models.js` | The runner, traffic, hazards and finish-line treats |
@@ -67,6 +68,7 @@ Install once with `npm install`, then:
 
 - `npm run format`: tidy the formatting (Prettier)
 - `npm run lint`: catch typos and names that are defined nowhere, across all the scripts
+- `npm run bake`: save the hilly routes' ground heights again. Run it after changing a route's path, hills or ground. If you forget, the game notices the saved heights no longer fit and works them out on the phone (slower), and a test fails
 - `npm test`: play every route in a headless browser, plus a full Ulsoor run that checks the finish screen, the share text and the music, and the control centre with made-up numbers (`npx playwright install chromium` the first time)
 
 GitHub runs all three on every pull request (`.github/workflows/check.yml`).

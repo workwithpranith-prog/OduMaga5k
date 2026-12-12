@@ -379,6 +379,30 @@ function groundH(x, z, n) {
 
 // ---------- ground, road, kerbs, footpaths ----------
 let GB = { cx: 0, cz: 0, size: 2400 };
+// The hilly routes' ground heights are saved in js/data/ground.js (made by tools/bake-ground.mjs), so a phone reads
+// them instead of working out ~49,000 points. GROUND_LIVE makes the game work them out anyway (the bake tool and
+// the tests use it).
+let GROUND_LIVE = false;
+function groundZ(p, i, cx, cz) {
+  const x = p.getX(i) + cx,
+    z = -p.getY(i) + cz;
+  const n = nearestFast(x, z);
+  return groundH(x, z, n) - 0.08 - 0.5 * Math.max(0, 1 - n.d / 28);
+}
+// the saved heights for this route, or null if there are none or they no longer fit it (the route was edited since
+// the bake): same grid, and a spread of points worked out live must agree
+function bakedGround(p, segs, size, cx, cz) {
+  const B = !GROUND_LIVE && GROUND_BAKED[C.id];
+  if (!B || B.segs !== segs || B.size !== size || Math.abs(B.cx - cx) > 0.01 || Math.abs(B.cz - cz) > 0.01) return null;
+  if (B.d.length !== p.count) return null;
+  const z = new Float32Array(p.count);
+  for (let i = 0, q = 0; i < p.count; i++) z[i] = (q += B.d[i]) / 100; // whole centimetres, each a step from the last
+  for (let k = 0; k < 32; k++) {
+    const i = Math.floor(((k + 0.5) / 32) * p.count);
+    if (Math.abs(z[i] - groundZ(p, i, cx, cz)) > 0.02) return null;
+  }
+  return z;
+}
 // a generator: it yields its progress (0..1) every few rows, so the loading screen can update its percentage on the hilly routes
 function* buildGround() {
   let x0 = 1e9,
@@ -401,13 +425,12 @@ function* buildGround() {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * size) / 1.5, (uv.getY(i) * size) / 1.5);
   if (HAS_ELEV) {
     const p = g.attributes.position,
-      row = segs + 1;
+      row = segs + 1,
+      saved = bakedGround(p, segs, size, cx, cz);
+    GB.baked = !!saved;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) + cx,
-        z = -p.getY(i) + cz;
-      const n = nearestFast(x, z);
-      p.setZ(i, groundH(x, z, n) - 0.08 - 0.5 * Math.max(0, 1 - n.d / 28));
-      if ((i + 1) % (row * 16) === 0) yield i / p.count;
+      p.setZ(i, saved ? saved[i] : groundZ(p, i, cx, cz));
+      if (!saved && (i + 1) % (row * 16) === 0) yield i / p.count;
     }
     g.computeVertexNormals();
   }
@@ -415,6 +438,7 @@ function* buildGround() {
   m.rotation.x = -Math.PI / 2;
   m.position.set(cx, -0.03, cz);
   world.add(m);
+  Object.assign(GB, { segs, mesh: m });
 }
 function ribbon(u0, u1, lat0, lat1, y, mat, vUnit) {
   if (u1 <= u0) u1 += 1;
