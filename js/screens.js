@@ -81,7 +81,7 @@ function* courseSteps(id) {
   scene.fog.far = C.fog[1];
   camera.far = Math.max(420, C.fog[1] + 80);
   camera.updateProjectionMatrix();
-  buildGround();
+  for (const f of buildGround()) yield 0.3 + 0.2 * f;
   yield 0.5;
   C.build();
   yield 0.85;
@@ -105,17 +105,17 @@ function* courseSteps(id) {
   camInit = false;
   yield 1;
 }
-// build a route behind the lacing screen; resolves once the screen has faded out
+// build a route behind the loading screen; resolves as soon as it is built
 const paintFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 // quiet: build without the loading screen (the first route, behind the intro screen)
 async function loadCourse(id, quiet = false) {
-  if (!quiet) loaderShow(`Lacing up for ${(COURSES[id] || COURSES.cubbon).name}`);
+  if (!quiet) loaderShow(`Loading ${(COURSES[id] || COURSES.cubbon).name}…`);
   await paintFrame();
   for (const t of courseSteps(id)) {
     if (!quiet) loaderProgress(t);
     await paintFrame();
   }
-  if (!quiet) await loaderDone();
+  if (!quiet) loaderHide();
 }
 // ---------- challenge links: ?r=route&t=seconds&n=name ----------
 const QS = new URLSearchParams(location.search);

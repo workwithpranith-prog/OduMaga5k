@@ -267,41 +267,65 @@ function nearest(x, z, step = 1) {
   return { d: Math.sqrt(bd), i: bi };
 }
 // bucket grid so the many "how far is this from the road" checks stay fast on the long routes
+// A fine grid (16 m cells) answers points near the road; a coarse one (128 m cells) answers points far from it,
+// which on the long routes is most of the ground. Before the coarse grid, far points scanned the whole route.
 let GRID = new Map(),
+  GRID2 = new Map(),
   POLY = { xs: [], zs: [] };
 const GC = 16,
+  GC2 = 128,
   gkey = (a, b) => (a + 4096) * 8192 + (b + 4096);
 function buildGrid() {
   GRID = new Map();
+  GRID2 = new Map();
   for (let i = 0; i < N; i++) {
-    const k = gkey(Math.floor(PX[i] / GC), Math.floor(PZ[i] / GC));
-    let a = GRID.get(k);
-    if (!a) GRID.set(k, (a = []));
-    a.push(i);
+    for (const [G, c] of [
+      [GRID, GC],
+      [GRID2, GC2]
+    ]) {
+      const k = gkey(Math.floor(PX[i] / c), Math.floor(PZ[i] / c));
+      let a = G.get(k);
+      if (!a) G.set(k, (a = []));
+      a.push(i);
+    }
   }
 }
-function nearestFast(x, z) {
-  const cx = Math.floor(x / GC),
-    cz = Math.floor(z / GC);
+// nearest route point by searching rings of grid cells outwards. It answers only once no closer point can be left
+// (a point outside ring r is at least r cells away), else null so the caller can try the coarser grid.
+function ringSearch(G, c, x, z, maxR) {
+  const cx = Math.floor(x / c),
+    cz = Math.floor(z / c);
   let bd = Infinity,
     bi = -1;
-  for (let r = 0; r < 24; r++) {
-    for (let dx = -r; dx <= r; dx++)
-      for (let dz = -r; dz <= r; dz++) {
-        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-        const a = GRID.get(gkey(cx + dx, cz + dz));
-        if (!a) continue;
-        for (const i of a) {
-          const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2;
-          if (d < bd) {
-            bd = d;
-            bi = i;
-          }
-        }
+  const cell = (gx, gz) => {
+    const a = G.get(gkey(gx, gz));
+    if (!a) return;
+    for (const i of a) {
+      const d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2;
+      if (d < bd) {
+        bd = d;
+        bi = i;
       }
-    if (bi >= 0 && (r * GC) ** 2 >= bd) break;
+    }
+  };
+  for (let r = 0; r < maxR; r++) {
+    if (r === 0) cell(cx, cz);
+    else {
+      for (let d = -r; d <= r; d++) {
+        cell(cx + d, cz - r);
+        cell(cx + d, cz + r);
+      }
+      for (let d = 1 - r; d < r; d++) {
+        cell(cx - r, cz + d);
+        cell(cx + r, cz + d);
+      }
+    }
+    if (bi >= 0 && (r * c) ** 2 >= bd) return { d: Math.sqrt(bd), i: bi };
   }
-  return bi < 0 ? nearest(x, z, 4) : { d: Math.sqrt(bd), i: bi };
+  return null;
+}
+function nearestFast(x, z) {
+  return ringSearch(GRID, GC, x, z, 6) || ringSearch(GRID2, GC2, x, z, 400) || nearest(x, z, 1);
 }
 function inPolyXZ(x, z, xs, zs) {
   let c = false;
@@ -346,16 +370,17 @@ const hU = u => {
   return hS(Math.min(RACE, (u / FRAC) * RACE));
 };
 const gradeAt = s => (ELEV ? (elevM(s + 20) - elevM(s - 20)) / 40 : 0); // real rise over run, for the pace maths
-function groundH(x, z) {
+function groundH(x, z, n) {
   if (!HAS_ELEV) return 0;
-  const n = nearestFast(x, z);
+  n = n || nearestFast(x, z);
   const h = hU(n.i / N);
   return C && C.groundAt ? C.groundAt(x, z, h, n.d) : h;
 }
 
 // ---------- ground, road, kerbs, footpaths ----------
 let GB = { cx: 0, cz: 0, size: 2400 };
-function buildGround() {
+// a generator: it yields its progress (0..1) every few rows, so the loading screen can update its percentage on the hilly routes
+function* buildGround() {
   let x0 = 1e9,
     x1 = -1e9,
     z0 = 1e9,
@@ -375,12 +400,14 @@ function buildGround() {
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * size) / 1.5, (uv.getY(i) * size) / 1.5);
   if (HAS_ELEV) {
-    const p = g.attributes.position;
+    const p = g.attributes.position,
+      row = segs + 1;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + cx,
         z = -p.getY(i) + cz;
-      const d = nearestFast(x, z).d;
-      p.setZ(i, groundH(x, z) - 0.08 - 0.5 * Math.max(0, 1 - d / 28));
+      const n = nearestFast(x, z);
+      p.setZ(i, groundH(x, z, n) - 0.08 - 0.5 * Math.max(0, 1 - n.d / 28));
+      if ((i + 1) % (row * 16) === 0) yield i / p.count;
     }
     g.computeVertexNormals();
   }
