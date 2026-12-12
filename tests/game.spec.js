@@ -1,14 +1,10 @@
 // Smoke tests for Odu Maga. They play the real game in a headless browser:
-// - three.js is served from node_modules, so the tests don't depend on the CDN
 // - Supabase is blocked, so test runs never reach the real leaderboard or run stats
 const { test, expect } = require('@playwright/test');
 const path = require('path');
-const fs = require('fs');
 
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html');
-const THREE_JS = fs.readFileSync(require.resolve('three/build/three.min.js'));
 const ROUTES = ['cubbon', 'ulsoor', 'nice'];
-const CORS = { 'Access-Control-Allow-Origin': '*' }; // three.js is loaded with an integrity check, which needs CORS
 
 async function openGame(page, { countMusic = false } = {}) {
   const errors = [];
@@ -31,12 +27,10 @@ async function openGame(page, { countMusic = false } = {}) {
       };
     });
   }
-  await page.route('**/three.min.js', r =>
-    r.fulfill({ body: THREE_JS, contentType: 'application/javascript', headers: CORS })
-  );
   await page.route('**/*supabase.co/**', r => r.abort());
   await page.goto(GAME);
   await expect(page.locator('#startBtn')).toBeEnabled({ timeout: 60_000 });
+  await page.waitForFunction(() => state === 'idle', null, { timeout: 60_000 }); // the first route has built
   return errors;
 }
 
@@ -78,6 +72,29 @@ for (const id of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('Pick a route works before the first route has built; picking waits behind the loading screen', async ({
+  page
+}) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  // hold the fonts back for 2 s, so the first route (which waits for them) is still building when we pick
+  await page.addInitScript(() => {
+    const load = document.fonts.load.bind(document.fonts);
+    document.fonts.load = (...a) => new Promise(r => setTimeout(r, 2000)).then(() => load(...a));
+  });
+  await page.route('**/*supabase.co/**', r => r.abort());
+  await page.goto(GAME);
+  await expect(page.locator('#startBtn')).toBeEnabled({ timeout: 10_000 });
+  expect(await page.evaluate(() => state)).toBe('loading');
+  await page.click('#startBtn', { force: true });
+  await page.locator('#routeList .route').nth(1).click(); // Ulsoor, while Cubbon is still building
+  await expect(page.locator('#loader')).toBeVisible();
+  await expect(page.locator('#countdown')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#loader')).toBeHidden();
+  await expect(page.locator('#hTotal')).toHaveText('3');
+  expect(errors).toEqual([]);
+});
 
 test('saved ground heights (js/data/ground.js) match the routes; run `npm run bake` if this fails', async ({
   page
@@ -191,9 +208,6 @@ test('posting a time: sends the run, not the time, and retries until the run has
     submits = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => /Content Security Policy|integrity/i.test(m.text()) && errors.push(m.text()));
-  await page.route('**/three.min.js', r =>
-    r.fulfill({ body: THREE_JS, contentType: 'application/javascript', headers: CORS })
-  );
   await page.route('**/*supabase.co/**', r => {
     const url = r.request().url(),
       method = r.request().method();
@@ -230,9 +244,6 @@ test('posting a time: sends the run, not the time, and retries until the run has
 
 test('posting a time: a run that fails the check says so and does not retry', async ({ page }) => {
   let submits = 0;
-  await page.route('**/three.min.js', r =>
-    r.fulfill({ body: THREE_JS, contentType: 'application/javascript', headers: CORS })
-  );
   await page.route('**/*supabase.co/**', r => {
     const url = r.request().url();
     if (url.includes('/rpc/submit_score')) {
