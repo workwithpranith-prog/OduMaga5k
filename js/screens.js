@@ -81,7 +81,7 @@ function* courseSteps(id) {
   scene.fog.far = C.fog[1];
   camera.far = Math.max(420, C.fog[1] + 80);
   camera.updateProjectionMatrix();
-  buildGround();
+  for (const f of buildGround()) yield 0.3 + 0.2 * f;
   yield 0.5;
   C.build();
   yield 0.85;
