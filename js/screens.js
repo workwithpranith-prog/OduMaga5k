@@ -183,10 +183,16 @@ function openRoutes(from) {
   if (first) first.focus();
 }
 let routeFrom = 'startScreen';
-function pickRoute(id) {
+async function pickRoute(id) {
   $('routeScreen').hidden = true;
-  if (!C || C.id !== id) loadCourse(id).then(startRace);
-  else startRace();
+  if (state === 'loading' && firstBuild) {
+    // the first route is still building behind the intro screen: wait for it
+    loaderShow(`Loading ${(COURSES[id] || COURSES.cubbon).name}…`);
+    await firstBuild;
+    if (C.id === id) loaderHide();
+  }
+  if (C.id !== id) await loadCourse(id);
+  startRace();
 }
 
 // ---------- flow ----------

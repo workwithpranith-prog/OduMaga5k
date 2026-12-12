@@ -65,31 +65,32 @@ function loop() {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-// ---------- start-up: wait for the pixel fonts (signs are drawn with them), then build the first route ----------
-async function startGame() {
-  requestAnimationFrame(loop);
-  await loadCourse(CH ? CH.r : 'cubbon', true); // the intro screen is already showing; Pick a route waits for this
-  state = 'idle';
-  $('startBtn').disabled = false;
-  $('startBtn').textContent = CH && CH.t ? 'Take the challenge' : 'Pick a route';
-  $('startBtn').classList.add('flash');
-}
-(async () => {
-  try {
-    await Promise.race([
-      Promise.all([
-        document.fonts.load('700 40px "Pixelify Sans"'),
-        document.fonts.load('400 40px "Bungee"'),
-        document.fonts.load('700 40px "Atkinson Hyperlegible"')
-      ]),
-      new Promise(r => setTimeout(r, 2500))
-    ]);
-  } catch (e) {}
+// ---------- start-up ----------
+// Pick a route works straight away. The first route builds behind the intro screen (after the pixel fonts, which its
+// signs are drawn with); if someone picks a route before that's done, pickRoute waits for it behind the loading screen.
+let firstBuild = null;
+(() => {
   if (!window.THREE) {
     loaderHide();
     const b = document.getElementById('startBtn');
     b.textContent = '3D engine failed to load. Reload the page.';
     return;
   }
-  startGame();
+  const fonts = Promise.race([
+    Promise.all([
+      document.fonts.load('700 40px "Pixelify Sans"'),
+      document.fonts.load('400 40px "Bungee"'),
+      document.fonts.load('700 40px "Atkinson Hyperlegible"')
+    ]),
+    new Promise(r => setTimeout(r, 2500))
+  ]).catch(() => {});
+  requestAnimationFrame(loop);
+  firstBuild = fonts
+    .then(() => loadCourse(CH ? CH.r : 'cubbon', true))
+    .then(() => {
+      state = 'idle';
+    });
+  $('startBtn').disabled = false;
+  $('startBtn').textContent = CH && CH.t ? 'Take the challenge' : 'Pick a route';
+  $('startBtn').classList.add('flash');
 })();

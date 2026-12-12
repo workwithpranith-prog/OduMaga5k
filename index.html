@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <!-- security: the page may only load code from itself and cdnjs, and only talk to its own Supabase project -->
+    <!-- security: the page may only load code, styles and fonts from itself, and only talk to its own Supabase project -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://oqtgoxtpxbhdtcbsftov.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://oqtgoxtpxbhdtcbsftov.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <title>Odu Maga</title>
     <meta
@@ -15,20 +15,35 @@
     />
     <meta property="og:title" content="Odu Maga · run Bengaluru" />
     <meta property="og:description" content="Run Cubbon Park, Ulsoor Lake or NICE Road. Beat my time." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- link previews (WhatsApp, Instagram, X…): these apps need full addresses -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Odu Maga" />
+    <meta property="og:url" content="https://workwithpranith-prog.github.io/OduMaga5k/" />
+    <meta property="og:image" content="https://workwithpranith-prog.github.io/OduMaga5k/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Odu Maga: a blocky runner on the path beside Ulsoor Lake" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- fonts the first screen and the 3D signs need, fetched straight away -->
+    <link rel="preload" href="fonts/bungee-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@600;800&display=swap"
+      rel="preload"
+      href="fonts/atkinson-hyperlegible-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link
+      rel="preload"
+      href="fonts/atkinson-hyperlegible-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
-    <!-- integrity: the browser refuses this file if the copy on cdnjs is ever changed -->
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-      integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    ></script>
   </head>
   <body>
     <canvas id="game" aria-label="Odu Maga running game"></canvas>
@@ -244,27 +259,29 @@
     </div>
 
     <!-- game code: plain scripts, loaded in this order, sharing one global scope (no build step) -->
-    <script src="js/core.js"></script>
-    <script src="js/loader.js"></script>
-    <script src="js/leaderboard.js"></script>
-    <script src="js/data/strava-routes.js"></script>
-    <script src="js/data/ground.js"></script>
-    <script src="js/engine/scene.js"></script>
-    <script src="js/engine/world.js"></script>
-    <script src="js/engine/scenery.js"></script>
-    <script src="js/routes/cubbon.js"></script>
-    <script src="js/routes/ulsoor.js"></script>
-    <script src="js/routes/nice.js"></script>
-    <script src="js/routes/courses.js"></script>
-    <script src="js/models.js"></script>
-    <script src="js/race.js"></script>
-    <script src="js/hud.js"></script>
-    <script src="js/photo.js"></script>
-    <script src="js/treats.js"></script>
-    <script src="js/audio.js"></script>
-    <script src="js/screens.js"></script>
-    <script src="js/share.js"></script>
-    <script src="js/nav.js"></script>
-    <script src="js/main.js"></script>
+    <!-- three.js r128 (vendor/three.min.js), served from this site: the same file as cdnjs's, byte for byte -->
+    <script src="vendor/three.min.js" defer></script>
+    <script src="js/core.js" defer></script>
+    <script src="js/loader.js" defer></script>
+    <script src="js/leaderboard.js" defer></script>
+    <script src="js/data/strava-routes.js" defer></script>
+    <script src="js/data/ground.js" defer></script>
+    <script src="js/engine/scene.js" defer></script>
+    <script src="js/engine/world.js" defer></script>
+    <script src="js/engine/scenery.js" defer></script>
+    <script src="js/routes/cubbon.js" defer></script>
+    <script src="js/routes/ulsoor.js" defer></script>
+    <script src="js/routes/nice.js" defer></script>
+    <script src="js/routes/courses.js" defer></script>
+    <script src="js/models.js" defer></script>
+    <script src="js/race.js" defer></script>
+    <script src="js/hud.js" defer></script>
+    <script src="js/photo.js" defer></script>
+    <script src="js/treats.js" defer></script>
+    <script src="js/audio.js" defer></script>
+    <script src="js/screens.js" defer></script>
+    <script src="js/share.js" defer></script>
+    <script src="js/nav.js" defer></script>
+    <script src="js/main.js" defer></script>
   </body>
 </html>

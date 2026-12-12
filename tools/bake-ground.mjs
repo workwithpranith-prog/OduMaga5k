@@ -2,19 +2,13 @@
 // Run it after changing a route's path, hills or ground: `npm run bake`. (If you forget, the game notices the
 // saved heights no longer fit and works them out as before, just slower; a test also fails.)
 import { chromium } from '@playwright/test';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const THREE_JS = readFileSync(require.resolve('three/build/three.min.js'));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-await page.route('**/three.min.js', r =>
-  r.fulfill({ body: THREE_JS, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } })
-);
 await page.route('**/*supabase.co/**', r => r.abort());
 await page.goto('file://' + path.join(ROOT, 'index.html'));
 await page.waitForSelector('#startBtn:enabled', { timeout: 120_000 });

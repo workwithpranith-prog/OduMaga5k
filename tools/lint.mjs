@@ -23,7 +23,7 @@ let problems = 0,
   count = 0;
 for (const page of ['index.html', 'admin.html']) {
   const html = readFileSync(page, 'utf8');
-  const files = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
+  const files = [...html.matchAll(/<script src="(js\/[^"]+)"[^>]*><\/script>/g)].map(m => m[1]);
   const parts = [];
   let source = '';
   for (const file of files) {

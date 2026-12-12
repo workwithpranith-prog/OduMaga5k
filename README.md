@@ -23,8 +23,10 @@ On a laptop: space bar to run, arrow keys to change lanes, Esc or P to pause.
 
 ## How it's built
 
-- No build step: `index.html` loads `css/style.css` and the scripts in `js/`, in order. Open `index.html` in a browser to play.
-- 3D: [three.js](https://threejs.org/) r128, loaded from cdnjs.
+- No build step: `index.html` loads `css/fonts.css`, `css/style.css` and the scripts in `js/`, in order (all `defer`, so the browser downloads them at once and runs them in order). Open `index.html` in a browser to play.
+- 3D: [three.js](https://threejs.org/) r128, served from this site (`vendor/three.min.js`, the same file as cdnjs's).
+- Fonts: Bungee, Pixelify Sans, Atkinson Hyperlegible and JetBrains Mono, served from this site (`fonts/`, SIL Open Font License).
+- Link preview: `og.jpg` (1200×630), shown when the link is shared on WhatsApp, Instagram and the like.
 - Music and sound effects: an original chiptune for each route, generated live with the Web Audio API.
 - Leaderboard: a [Supabase](https://supabase.com/) table (`scores`: name, time, pace, route, posted at). Anyone can read scores; nobody can edit or delete them through the site. A time can only be posted through the database function `submit_score`, which takes the time from that run's own play stats and checks the run really happened (see Security below).
 - Play stats: a `run_events` table. The game sends anonymous events (opened, started, each km, finished, quit, posted a time) with a random player code kept on the phone, the link tag (`?ref=`), device type, system, browser, language, time zone and stumble count. No names, no location. Anyone can add events; nobody can read them through the site.
@@ -37,7 +39,7 @@ On a laptop: space bar to run, arrow keys to change lanes, Esc or P to pause.
 - **Sensible limits on every score:** nothing faster than about 2:20/km (the game's top speed), and the pace must match the time.
 - Visitors can't choose a row's id or timestamp. (There are no spam limits: they were removed on purpose, see `supabase/remove_spam_limits.sql`.)
 - **Control centre lock:** 10 wrong passwords in 15 minutes locks it for the rest of those 15 minutes. Use a long passphrase.
-- **Page hardening:** a Content-Security-Policy on both pages (code only from the site itself and cdnjs, data only to this Supabase project), and an integrity hash on three.js so the browser refuses a changed copy.
+- **Page hardening:** a Content-Security-Policy on both pages (code, styles and fonts only from the site itself, data only to this Supabase project). Nothing is loaded from other sites.
 - The Supabase key in the code is the public (publishable) one. It only allows what the rules above allow.
 - Hosting: [GitHub Pages](https://pages.github.com/), deployed from the `main` branch of this repo. Every merge to `main` goes live in about a minute.
 
