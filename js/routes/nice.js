@@ -307,11 +307,12 @@ function buildNiceFinish() {
   const o = NOFF,
     f = {},
     uF = FRAC;
-  // red carpet with gold edges over the last 12.5 world units (about 10 m at the runner's scale), then the line on top
+  // red carpet with gold edges over the last 100 m, right up to the finish arch, then the line on top
   const carpet = new THREE.MeshLambertMaterial({ color: '#b3122a', side: DS });
   const gold = new THREE.MeshLambertMaterial({ color: '#e3b23c', side: DS });
-  ribbon(uF - 12.5 / LOOP, uF + 2 / LOOP, -3.9, 3.9, 0.07, carpet, 2);
-  for (const s of [-1, 1]) ribbon(uF - 12.5 / LOOP, uF + 2 / LOOP, s * 3.9, s * 4.15, 0.075, gold, 1);
+  const uC = uOf(RACE - 100);
+  ribbon(uC, uF + 2 / LOOP, -3.9, 3.9, 0.07, carpet, 2);
+  for (const s of [-1, 1]) ribbon(uC, uF + 2 / LOOP, s * 3.9, s * 4.15, 0.075, gold, 1);
   ribbon(uF - 0.5 / LOOP, uF + 0.5 / LOOP, -4.1, 4.1, 0.085, matLineW, 1);
   ribbon(-0.5 / LOOP, 0.5 / LOOP, -4.1, 4.1, 0.05, matLineW, 1);
   // positions past the finish line, measured along the finishing carriageway (lat 2*o is the outbound carriageway)

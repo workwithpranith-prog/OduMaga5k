@@ -24,6 +24,10 @@ $('startBtn').addEventListener('click', () => {
 });
 $('againBtn').addEventListener('click', startRace);
 $('changeRoute').addEventListener('click', () => openRoutes('finishScreen'));
+$('homeBtn').addEventListener('click', () => {
+  $('finishScreen').hidden = true;
+  $('startScreen').hidden = false;
+});
 
 function loop() {
   const now = performance.now() / 1000;

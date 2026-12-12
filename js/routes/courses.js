@@ -217,7 +217,7 @@ const COURSES = {
             speed: 15000 / (pace + (r() - 0.5) * 30),
             ph: r() * 6
           });
-        s += 140 + r() * 132; // about 30% fewer runners than before
+        s += 167 + r() * 157; // gaps average 246 m (were 206 m): about 45 runners a race, 15% fewer than 53
       }
       return out;
     },
