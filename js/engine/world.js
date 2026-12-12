@@ -379,7 +379,7 @@ function groundH(x, z, n) {
 
 // ---------- ground, road, kerbs, footpaths ----------
 let GB = { cx: 0, cz: 0, size: 2400 };
-// a generator: it yields its progress (0..1) every few rows, so the lacing screen keeps moving on the hilly routes
+// a generator: it yields its progress (0..1) every few rows, so the loading screen can update its percentage on the hilly routes
 function* buildGround() {
   let x0 = 1e9,
     x1 = -1e9,
