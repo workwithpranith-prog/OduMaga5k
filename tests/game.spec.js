@@ -178,6 +178,9 @@ test('ulsoor: full run, finish screen, copy handle, leaderboard table, one music
   await expect(page.locator('#finishScreen')).toBeHidden();
   await page.click('#backBtn'); // back from the route picker returns to the finish screen
   await expect(page.locator('#finishScreen')).toBeVisible();
+  await page.click('#homeBtn'); // Home, at the bottom of the finish screen
+  await expect(page.locator('#startScreen')).toBeVisible();
+  await expect(page.locator('#finishScreen')).toBeHidden();
   expect(await players()).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });

@@ -809,6 +809,15 @@ input {
 .btn.alt {
   background: var(--paper);
 }
+/* a quieter third button: outlined, on its own row */
+.btn.ghost {
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--paper);
+}
+.btns .btn.home {
+  flex-basis: 100%;
+}
 
 /* finish-line camera flash and photo */
 #flash {
